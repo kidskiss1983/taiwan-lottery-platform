@@ -1472,24 +1472,17 @@ function getSmartFrequency(records, maxNumber, field = "numbers") {
       ? record.numbers
       : [record[field]];
 
-    if (!Array.isArray(values)) {
-      values.forEach(value => {
-        const n = Number(value);
+if (!Array.isArray(values)) {
+  return;
+}
 
-        if (Number.isInteger(n) && frequency[n] !== undefined) {
-          frequency[n]++;
-        }
-      });
-      return;
-    }
+values.forEach(value => {
+  const n = Number(value);
 
-    values.forEach(value => {
-      const n = Number(value);
-
-      if (Number.isInteger(n) && frequency[n] !== undefined) {
-        frequency[n]++;
-      }
-    });
+  if (Number.isInteger(n) && frequency[n] !== undefined) {
+    frequency[n]++;
+  }
+});
   });
 
   return frequency;
