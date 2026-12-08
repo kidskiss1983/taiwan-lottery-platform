@@ -885,10 +885,57 @@ button:disabled {
 // ================================
 // 記錄目前展開的彩券
 let currentHistoryGame = null;
+  
+// 歷史開獎紀錄自動更新
+let historyRefreshTimer = null;
+  // 記錄各彩券上次讀取的資料
+let historyDataSignatures = {};
+
+// 每 60 秒更新目前展開的彩券
+function startHistoryAutoRefresh(game) {
+  if (historyRefreshTimer) {
+    clearInterval(historyRefreshTimer);
+  }
+
+  historyRefreshTimer = setInterval(() => {
+  if (currentHistoryGame === game.collection) {
+    loadDrawHistory(game);
+  }
+}, 60000);
+}
+
+// 停止自動更新
+function stopHistoryAutoRefresh() {
+  if (historyRefreshTimer) {
+    clearInterval(historyRefreshTimer);
+    historyRefreshTimer = null;
+  }
+}
+
 async function loadDrawHistory(game) {
   const area = document.getElementById("drawHistory");
+    // 保留更新前的搜尋及篩選條件
+  const previousSearch =
+    area.querySelector('input[placeholder="輸入開獎號碼，例如 22"]')?.value || "";
 
-  area.textContent = "正在讀取開獎資料……";
+  const previousSpecialSearch =
+    area.querySelector('input[placeholder="搜尋特別號"]')?.value || "";
+
+  const previousYear =
+    area.querySelector("select")?.value || "";
+
+  // 記住目前頁數
+  const pageText = [...area.querySelectorAll("span")]
+    .map(span => span.textContent)
+    .find(text => /^第 \d+ \/ \d+ 頁$/.test(text));
+
+  const previousPage = pageText
+    ? Number(pageText.match(/^第 (\d+)/)[1])
+    : 1;
+
+  if (!area.querySelector("h3")) {
+    area.textContent = "正在讀取開獎資料……";
+  }
 
   try {
     const snapshot = await getDocs(collection(db, game.collection));
@@ -907,7 +954,16 @@ async function loadDrawHistory(game) {
         return dateCompare ||
           String(b.period).localeCompare(String(a.period));
       });
+    // 比對資料是否有變動
+    const dataSignature = JSON.stringify(records);
 
+    // 資料完全相同，就不重建畫面
+    if (historyDataSignatures[game.collection] === dataSignature) {
+      return;
+    }
+
+    // 記錄最新資料
+    historyDataSignatures[game.collection] = dataSignature;
     area.innerHTML = "";
 
     const heading = document.createElement("h3");
@@ -930,11 +986,17 @@ searchInput.type = "text";
 searchInput.placeholder = "輸入開獎號碼，例如 22";
 searchInput.style.cssText =
   "flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #64748b;background:#1e293b;color:white";
+
+// 還原原本搜尋文字
+searchInput.value = previousSearch;
 const specialSearchInput = document.createElement("input");
 specialSearchInput.type = "text";
 specialSearchInput.placeholder = "搜尋特別號";
 specialSearchInput.style.cssText =
   "flex:1;min-width:140px;padding:10px;border-radius:8px;border:1px solid #f59e0b;background:#1e293b;color:white";
+
+// 還原原本特別號搜尋
+specialSearchInput.value = previousSpecialSearch;
 const yearSelect = document.createElement("select");
 yearSelect.style.cssText =
   "padding:10px;border-radius:8px;border:1px solid #64748b;background:#1e293b;color:white";
@@ -957,7 +1019,8 @@ years.forEach(year => {
   option.textContent = year + " 年";
   yearSelect.appendChild(option);
 });
-
+// 還原原本選擇的年份
+yearSelect.value = previousYear;
 filterArea.appendChild(searchInput);
 
 // 大樂透、威力彩才顯示特別號／第二區搜尋
@@ -1021,7 +1084,7 @@ area.appendChild(wrapper);
 // ================================
 
 const pageSize = 20;
-let currentPage = 1;
+let currentPage = previousPage;
 
 // 分頁控制區
 const pagination = document.createElement("div");
@@ -1232,10 +1295,9 @@ if (index === 0) {
         : null;
 
       const detailTitle = document.createElement("h4");
-      detailTitle.textContent =
-      detailTitle.classList.add("period-column");
-        item.period + " 開獎詳細資訊";
-
+detailTitle.textContent =
+  item.period + " 開獎詳細資訊";
+      
       const dateText = document.createElement("p");
       dateText.textContent =
         "開獎日期：" + (item.date || "未提供");
@@ -3344,6 +3406,7 @@ function toggleDrawHistory(buttonId, game) {
 
     // 再按一次目前的按鈕，就收摺
     if (currentHistoryGame === game.collection) {
+      stopHistoryAutoRefresh();
       currentHistoryGame = null;
       area.innerHTML = "<p>請選擇要查看的彩券。</p>";
       button.textContent = historyButtonLabels[buttonId];
@@ -3360,6 +3423,7 @@ function toggleDrawHistory(buttonId, game) {
     button.textContent = "收起" + game.name + "紀錄";
 
     loadDrawHistory(game);
+    startHistoryAutoRefresh(game);
   };
 }
 
