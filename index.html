@@ -897,8 +897,12 @@ function startHistoryAutoRefresh(game) {
     clearInterval(historyRefreshTimer);
   }
 
-  historyRefreshTimer = setInterval(() => {
-  if (currentHistoryGame === game.collection) {
+ historyRefreshTimer = setInterval(() => {
+  // 只在目前分頁可見時更新
+  if (
+    currentHistoryGame === game.collection &&
+    document.visibilityState === "visible"
+  ) {
     loadDrawHistory(game);
   }
 }, 300000);
