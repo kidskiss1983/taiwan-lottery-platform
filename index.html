@@ -2795,16 +2795,28 @@ if (
               ` : ""}
             </div>
             
-            <div style="
-              margin-top:12px;
-              padding:10px;
-              background:#334155;
-              border-radius:8px;
-              font-size:13px;
-              line-height:1.8;
-              color:#e2e8f0;
-            ">
-              <strong>📊 號碼組合分析</strong>
+           <details style="margin-top:12px;">
+  <summary style="
+    cursor:pointer;
+    padding:10px;
+    background:#334155;
+    border-radius:8px;
+    color:#93c5fd;
+    font-weight:bold;
+  ">
+    📊 查看分析明細
+  </summary>
+
+  <div style="
+    margin-top:8px;
+    padding:10px;
+    background:#334155;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.8;
+    color:#e2e8f0;
+  ">
+    <strong>📊 號碼組合分析</strong>
 
               <div>
                 奇偶比例：
@@ -2911,7 +2923,8 @@ if (
     </div>
   </div>
 ` : ""}
-            </div>
+                        </div>
+          </details>
           </div>
         `).join("")}
 
