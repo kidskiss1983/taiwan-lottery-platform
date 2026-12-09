@@ -2679,9 +2679,9 @@ async function generateSmartPicks() {
       }
 
       const signature = [
-        ...numbers,
-        ...(extraNumber === null ? [] : [extraNumber])
-      ].join("-");
+  ...[...numbers].sort((a, b) => a - b),
+  ...(extraNumber === null ? [] : [extraNumber])
+].join("-");
 
       if (usedCombinations.has(signature)) {
         continue;
