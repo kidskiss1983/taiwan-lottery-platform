@@ -25,9 +25,9 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  serverTimestamp
-} from
-  "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+  serverTimestamp,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -62,6 +62,7 @@ export {
   updateDoc,
   deleteDoc,
   serverTimestamp
+  writeBatch
 };
 
 console.log("Firebase 初始化成功！");
