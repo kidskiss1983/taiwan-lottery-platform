@@ -2975,33 +2975,41 @@ document.getElementById("saveSmartPick").onclick = async () => {
 
   try {
     const picksRef = collection(
-      db,
-      "users",
-      user.uid,
-      "vipPicks"
-    );
+  db,
+  "users",
+  user.uid,
+  "vipPicks"
+);
 
-    // 每一組號碼獨立儲存
-    for (let i = 0; i < savedResults.results.length; i++) {
-      const item = savedResults.results[i];
+// 建立批次寫入
+const batch = writeBatch(db);
 
-      const pickData = {
-        name: `${baseName}（第 ${i + 1} 組）`,
-        game: savedResults.game,
-        numbers: [...item.numbers].sort((a, b) => a - b),
-        specialNumber:
-          savedResults.game === "lotto649"
-            ? item.extraNumber
-            : null,
-        secondNumber:
-          savedResults.game === "powerlottery"
-            ? item.extraNumber
-            : null,
-        updatedAt: serverTimestamp(),
-        createdAt: serverTimestamp()
-      };
+// 將每一組號碼加入批次
+savedResults.results.forEach((item, i) => {
 
-      await setDoc(doc(picksRef), pickData);
+  const pickData = {
+    name: `${baseName}（第 ${i + 1} 組）`,
+    game: savedResults.game,
+    numbers: [...item.numbers].sort((a, b) => a - b),
+    specialNumber:
+      savedResults.game === "lotto649"
+        ? item.extraNumber
+        : null,
+    secondNumber:
+      savedResults.game === "powerlottery"
+        ? item.extraNumber
+        : null,
+    updatedAt: serverTimestamp(),
+    createdAt: serverTimestamp()
+  };
+
+  const newPickRef = doc(picksRef);
+
+  batch.set(newPickRef, pickData);
+});
+
+// 一次提交全部資料
+await batch.commit();
     }
 
     message.textContent =
