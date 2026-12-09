@@ -3010,15 +3010,14 @@ savedResults.results.forEach((item, i) => {
 
 // 一次提交全部資料
 await batch.commit();
-    }
+    
+    // 更新原本會員自選組合清單
+    await loadVipPicks(user.uid);    
 
     message.textContent =
       `成功儲存 ${savedResults.results.length} 組智能選號！`;
 
     nameInput.value = "";
-
-    // 更新原本會員自選組合清單
-    await loadVipPicks(user.uid);
 
   } catch (error) {
     console.error("儲存智能選號失敗：", error);
