@@ -858,7 +858,7 @@ button:disabled {
   
 
 <script type="module">
-  import {
+ import {
   auth,
   db,
   onAuthStateChanged,
@@ -876,9 +876,10 @@ button:disabled {
   deleteDoc,
   serverTimestamp,
   collection,
-  getDocs
+  getDocs,
+  writeBatch
 } from "./firebase.js";
-
+  
   const status = document.getElementById("memberStatus");
   // ================================
 // 三大彩券歷史開獎紀錄
