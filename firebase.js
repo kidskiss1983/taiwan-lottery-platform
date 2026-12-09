@@ -61,7 +61,7 @@ export {
   setDoc,
   updateDoc,
   deleteDoc,
-  serverTimestamp
+  serverTimestamp,
   writeBatch
 };
 
